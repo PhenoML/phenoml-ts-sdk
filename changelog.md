@@ -7,7 +7,6 @@
 - **`client.workflows`** — the `WorkflowsClient`, all workflow CRUD and execution methods, and all `workflows.*` types and error classes are removed; remove all imports from `phenoml/workflows`.
 - **`client.lang2Fhir.search()`** — removed along with `lang2Fhir.SearchRequest` and `lang2Fhir.SearchResponse`; migrate to an alternative search approach.
 - **`core/stream`** — `stream` is no longer re-exported from the `core` module; update any imports that relied on `core/stream`.
-- See full changelog for all changes
 
 ## [20.0.1] - 2026-11-23
 ### Changed
