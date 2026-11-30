@@ -1,3 +1,14 @@
+## [21.0.0] - 2026-11-30
+### Breaking Changes
+- **`client.agent`** — the entire `agent` sub-client, all its methods (`chat.send()`, `chat.stream()`, `chat.listMessages()`, `prompts.*`), and all `agent.*` types and error classes are removed; remove all imports from `phenoml/agent` and migrate to alternative endpoints.
+- **`client.cohort`** — the `CohortClient` and its `analyze()` method, along with all `cohort.*` types and error classes, are removed; remove all calls to `client.cohort` and imports from `phenoml/cohort`.
+- **`client.tools`** — the `ToolsClient`, its methods (`createFhirResource()`, `createFhirResourcesMulti()`, `searchFhirResources()`, `analyzeCohort()`), the `mcpServers` and `mcpTools` sub-clients, and all `tools.*` types and error classes are removed; remove all imports from `phenoml/tools`.
+- **`client.voice`** — the `VoiceClient`, `voice.transcribe()`, and all `voice.*` types and error classes are removed; remove all imports from `phenoml/voice`.
+- **`client.workflows`** — the `WorkflowsClient`, all workflow CRUD and execution methods, and all `workflows.*` types and error classes are removed; remove all imports from `phenoml/workflows`.
+- **`client.lang2Fhir.search()`** — removed along with `lang2Fhir.SearchRequest` and `lang2Fhir.SearchResponse`; migrate to an alternative search approach.
+- **`core/stream`** — `stream` is no longer re-exported from the `core` module; update any imports that relied on `core/stream`.
+- See full changelog for all changes
+
 ## [20.0.1] - 2026-11-23
 ### Changed
 - **`lang2FhirBatch.BatchItemStatus.detect_retries`** — deprecated and omitted for new Lang2FHIR batch items, but still returned for older items that recorded detection retries.
