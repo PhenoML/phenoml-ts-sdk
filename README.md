@@ -28,11 +28,13 @@ const client = new phenomlClient({
     baseUrl: "https://yourinstance.app.pheno.ml",
 });
 
-await client.agent.create({
-    name: "name",
-    prompts: ["prompt_123", "prompt_456"],
-    is_active: true,
-});
+const request = {
+    version: "R4",
+    resource: "condition-encounter-diagnosis",
+    text: "Patient has severe persistent asthma with acute exacerbation",
+} as const;
+
+const resource = await client.lang2Fhir.create(request);
 ```
 
 ## Request And Response Types
@@ -41,10 +43,12 @@ The SDK exports all request and response types as TypeScript interfaces. Simply 
 following namespace:
 
 ```typescript
-import { phenoml } from "phenoml";
+import type { phenoml } from "phenoml";
 
-const request: phenoml.AgentCreateRequest = {
-    ...
+const request: phenoml.lang2Fhir.CreateRequest = {
+    version: "R4",
+    resource: "condition-encounter-diagnosis",
+    text: "Patient has severe persistent asthma with acute exacerbation",
 };
 ```
 
@@ -57,7 +61,7 @@ will be thrown.
 import { phenomlError } from "phenoml";
 
 try {
-    await client.agent.create(...);
+    await client.lang2Fhir.create(request);
 } catch (err) {
     if (err instanceof phenomlError) {
         console.log(err.statusCode);
@@ -75,7 +79,7 @@ try {
 If you would like to send additional headers as part of the request, use the `headers` request option.
 
 ```typescript
-const response = await client.agent.create(..., {
+const response = await client.lang2Fhir.create(request, {
     headers: {
         'X-Custom-Header': 'custom value'
     }
@@ -87,7 +91,7 @@ const response = await client.agent.create(..., {
 If you would like to send additional query string parameters as part of the request, use the `queryParams` request option.
 
 ```typescript
-const response = await client.agent.create(..., {
+const response = await client.lang2Fhir.create(request, {
     queryParams: {
         'customQueryParamKey': 'custom query param value'
     }
@@ -109,7 +113,7 @@ A request is deemed retryable when any of the following HTTP status codes is ret
 Use the `maxRetries` request option to configure this behavior.
 
 ```typescript
-const response = await client.agent.create(..., {
+const response = await client.lang2Fhir.create(request, {
     maxRetries: 0 // override maxRetries at the request level
 });
 ```
@@ -119,7 +123,7 @@ const response = await client.agent.create(..., {
 The SDK defaults to a 60 second timeout. Use the `timeoutInSeconds` option to configure this behavior.
 
 ```typescript
-const response = await client.agent.create(..., {
+const response = await client.lang2Fhir.create(request, {
     timeoutInSeconds: 30 // override timeout to 30s
 });
 ```
@@ -130,7 +134,7 @@ The SDK allows users to abort requests at any point by passing in an abort signa
 
 ```typescript
 const controller = new AbortController();
-const response = await client.agent.create(..., {
+const response = await client.lang2Fhir.create(request, {
     abortSignal: controller.signal
 });
 controller.abort(); // aborts the request
@@ -142,10 +146,10 @@ The SDK provides access to raw response data, including headers, through the `.w
 The `.withRawResponse()` method returns a promise that results to an object with a `data` and a `rawResponse` property.
 
 ```typescript
-const { data, rawResponse } = await client.agent.create(...).withRawResponse();
+const { data, rawResponse } = await client.lang2Fhir.create(request).withRawResponse();
 
 console.log(data);
-console.log(rawResponse.headers['X-My-Header']);
+console.log(rawResponse.headers.get('X-My-Header'));
 ```
 
 ### Runtime Compatibility
