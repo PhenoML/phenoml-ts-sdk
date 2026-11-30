@@ -1,8 +1,7 @@
 # Specify files that shouldn't be modified by Fern
 
-# don't modify license or readme
+# don't modify license
 LICENSE.md
-README.md
 
 # CI workflow with OIDC fixes (until generator is updated)
 .github/workflows/ci.yml
