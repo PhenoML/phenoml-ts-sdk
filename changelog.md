@@ -1,11 +1,17 @@
-## [21.0.0] - 2026-11-24
+## [21.0.0] - 2026-11-30
 ### Breaking Changes
-- **`client.agent`** — the entire `agent` sub-client, including `agent.chat` and `agent.prompts`, all associated request/response types (`AgentChatRequest`, `AgentPromptsCreateRequest`, `AgentResponse`, etc.), and the `./agent*` subpath exports are removed; delete all `client.agent.*` call sites and `phenoml/agent` imports.
-- **`client.cohort`** — the `CohortClient` and all associated types (`CohortRequest`, `CohortResponse`, `SearchConcept`) are removed along with the `./cohort` subpath export; remove all `client.cohort.*` call sites.
-- **`client.tools`** — the `ToolsClient` and its `mcpServers`/`mcpTools` sub-clients, all FHIR/cohort methods (`createFhirResource`, `searchFhirResources`, `analyzeCohort`, etc.), all request/response types, and all `./tools*` subpath exports are removed; remove all `client.tools.*` call sites and `phenoml/tools` imports.
-- **`client.voice`** — the `VoiceClient`, `TranscribeRequest`, `TranscribeResponse`, and all `voice.*` error types are removed along with the `./voice` subpath export; remove all `client.voice.*` call sites.
-- **`client.workflows`** — the `WorkflowsClient`, all workflow CRUD/execute methods, all request/response/definition types, and the `./workflows` subpath export are removed; remove all `client.workflows.*` call sites and `phenoml/workflows` imports.
-- See full changelog for all changes
+- **`client.agent`** — remove agent, chat, and prompt calls and imports from `phenoml/agent` and its submodules.
+- **`client.cohort`** — remove Cohort Builder calls and imports from `phenoml/cohort`.
+- **`client.tools`** — remove FHIR and cohort tool calls, MCP management calls, and imports from `phenoml/tools` and its submodules.
+- **`client.voice`** — remove transcription calls and imports from `phenoml/voice`.
+- **`client.workflows`** — remove workflow management and execution calls and imports from `phenoml/workflows`.
+- **`client.lang2Fhir.search()`** — remove calls to natural-language FHIR Search and references to `lang2Fhir.SearchRequest` and `lang2Fhir.SearchResponse`.
+
+### Migration notes
+
+If your application still calls these endpoints, pin the SDK to `20.0.1` while you migrate. The existing HTTP endpoints remain available during soft deprecation.
+
+To migrate FHIR creation from Tools, extract resources with `client.lang2Fhir.create()` or `client.lang2Fhir.createMulti()`, then write them to your FHIR store separately with `client.fhir.create()`. Use `client.fhir.search()` for structured FHIR queries.
 
 ## [20.0.1] - 2026-11-23
 ### Changed
