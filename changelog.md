@@ -1,12 +1,21 @@
 ## [21.0.0] - 2026-11-30
+
+This major release removes Agents, Cohort Builder, Tools, Voice transcription, Workflows, and natural-language Lang2FHIR Search from the SDK as part of their deprecation. The existing HTTP endpoints remain available during the deprecation period.
+
 ### Breaking Changes
-- **`client.agent`** — the entire `agent` sub-client, all its methods (`chat.send()`, `chat.stream()`, `chat.listMessages()`, `prompts.*`), and all `agent.*` types and error classes are removed; remove all imports from `phenoml/agent` and migrate to alternative endpoints.
-- **`client.cohort`** — the `CohortClient` and its `analyze()` method, along with all `cohort.*` types and error classes, are removed; remove all calls to `client.cohort` and imports from `phenoml/cohort`.
-- **`client.tools`** — the `ToolsClient`, its methods (`createFhirResource()`, `createFhirResourcesMulti()`, `searchFhirResources()`, `analyzeCohort()`), the `mcpServers` and `mcpTools` sub-clients, and all `tools.*` types and error classes are removed; remove all imports from `phenoml/tools`.
-- **`client.voice`** — the `VoiceClient`, `voice.transcribe()`, and all `voice.*` types and error classes are removed; remove all imports from `phenoml/voice`.
-- **`client.workflows`** — the `WorkflowsClient`, all workflow CRUD and execution methods, and all `workflows.*` types and error classes are removed; remove all imports from `phenoml/workflows`.
-- **`client.lang2Fhir.search()`** — removed along with `lang2Fhir.SearchRequest` and `lang2Fhir.SearchResponse`; migrate to an alternative search approach.
-- **`core/stream`** — `stream` is no longer re-exported from the `core` module; update any imports that relied on `core/stream`.
+
+- **`client.agent`** — remove agent, chat, and prompt calls and imports from `phenoml/agent`.
+- **`client.cohort`** — remove Cohort Builder calls and imports from `phenoml/cohort`.
+- **`client.tools`** — remove Tools calls, including MCP management, and imports from `phenoml/tools` and its submodules.
+- **`client.voice`** — remove transcription calls and imports from `phenoml/voice`.
+- **`client.workflows`** — remove workflow calls and imports from `phenoml/workflows`.
+- **`client.lang2Fhir.search()`** — remove calls to natural-language FHIR Search and references to its SDK types.
+
+### Migration notes
+
+If you still use any of these APIs through the SDK, pin `phenoml` to `20.0.1` while you migrate.
+
+For FHIR creation that used Tools, extract resources with `client.lang2Fhir.create()` or `client.lang2Fhir.createMulti()`, then write them to your configured FHIR store with `client.fhir.create()`. Use `client.fhir.search()` for structured FHIR queries.
 
 ## [20.0.1] - 2026-11-23
 ### Changed
