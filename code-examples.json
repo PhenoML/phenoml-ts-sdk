@@ -2,8 +2,8 @@
   "metadata": {
     "language": "typescript",
     "packageName": "phenoml",
-    "sdkVersion": "21.0.0",
-    "specCommit": "811be176cf69cc8776f3b19250ad0a11ddea8b40",
+    "sdkVersion": "21.0.1",
+    "specCommit": "138c46c15b4ba338e42497061410757e26b7678d",
     "generatorName": "fernapi/fern-typescript-sdk"
   },
   "renderRules": {
