@@ -23,9 +23,10 @@ export interface BatchJob {
     /** Whether the job's item set has been sealed. */
     finalized: boolean;
     /**
-     * The sealed item count. It is 0 until the job is finalized, so an
-     * upload response always reports 0; poll the job after finalize for the
-     * real count.
+     * The number of items in the job. Until the job is finalized, this
+     * counts the items uploaded so far, and an upload response includes
+     * the item it just stored. Finalizing seals the item set, after which
+     * the count does not change.
      */
     total_items: number;
     /** A whole-job failure. Present only on a `failed` job. */

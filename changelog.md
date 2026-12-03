@@ -1,3 +1,15 @@
+## 21.0.1 - 2026-12-03
+* chore: clarify total_items field documentation for batch jobs
+* Update the JSDoc comment on `total_items` in both `fhir2OmopBatch.BatchJob`
+* and `lang2FhirBatch.BatchJob` to accurately describe its behavior before and
+* after finalization. The previous comment incorrectly stated the field is always
+* 0 until finalized; it actually reflects the running count of uploaded items
+* during an active job.
+* Key changes:
+* `fhir2OmopBatch.BatchJob.total_items` — clarify that the count reflects items uploaded so far (not 0) before finalization
+* `lang2FhirBatch.BatchJob.total_items` — same documentation correction applied
+* 🌿 Generated with Fern
+
 ## [21.0.0] - 2026-11-30
 
 This major release removes Agents, Cohort Builder, Tools, Voice transcription, Workflows, and natural-language Lang2FHIR Search from the SDK as part of their deprecation. The existing HTTP endpoints remain available during the deprecation period.
