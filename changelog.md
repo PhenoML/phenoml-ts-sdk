@@ -1,3 +1,12 @@
+## 21.1.0 - 2026-12-05
+### Added
+* **`fhir2Omop.NoteRow`** — new type representing an OMOP NOTE row produced from a FHIR DocumentReference with readable inline text (text/plain, text/html, or application/xhtml+xml).
+* **`fhir2Omop.OmopTables.note`** — new optional field that surfaces emitted `NoteRow` results from `client.fhir2Omop.create()`.
+* **`fhir2Omop.ReferenceDiagnostic.Outcome.Derived`** (`"DERIVED"`) — new outcome value identifying Encounter-derived NOTE dates, where `reference` names the supplying Encounter.
+### Changed
+* **`fhir2Omop.ReferenceDiagnostic.reason`** — documents new document-attachment diagnostic codes including `document_content_missing`, `document_media_type_unsupported`, `document_base64_invalid`, and related attachment failure reasons.
+* **`fhir2OmopBatch.BatchJob.total_items`** and **`lang2FhirBatch.BatchJob.total_items`** — clarified to reflect the live uploaded item count before finalization, not a sealed count of 0.
+
 ## [21.0.0] - 2026-11-30
 
 This major release removes Agents, Cohort Builder, Tools, Voice transcription, Workflows, and natural-language Lang2FHIR Search from the SDK as part of their deprecation. The existing HTTP endpoints remain available during the deprecation period.

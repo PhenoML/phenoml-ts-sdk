@@ -32,4 +32,5 @@ export interface OmopTables {
     device_exposure?: phenoml.fhir2Omop.DeviceExposureRow[] | undefined;
     specimen?: phenoml.fhir2Omop.SpecimenRow[] | undefined;
     observation?: phenoml.fhir2Omop.ObservationRow[] | undefined;
+    note?: phenoml.fhir2Omop.NoteRow[] | undefined;
 }
