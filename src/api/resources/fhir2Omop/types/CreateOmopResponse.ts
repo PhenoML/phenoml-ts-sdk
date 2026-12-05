@@ -38,8 +38,8 @@ export interface CreateOmopResponse {
     rows_for_review?: phenoml.fhir2Omop.RowForReview[] | undefined;
     /**
      * Source-coding and text outcomes linked to emitted rows. Primary concepts,
-     * coded routes/results, supplied Quantity units, and specimen sites have
-     * separate entries; absent units/sites have none. Text-only sites and units
+     * coded routes/results, supplied Quantity units, specimen sites, and
+     * coded note classes have separate entries. Absent units or sites have none. Text-only sites and units
      * can have unmapped outcomes without vocabulary resolution.
      *
      * Values or routes retained outside a compatible destination column omit
