@@ -163,6 +163,17 @@ describe("Fhir2OmopClient", () => {
                     },
                 ],
                 observation: [{}],
+                note: [
+                    {
+                        note_id: 1000000,
+                        person_id: 1000000,
+                        note_type_concept_id: 1000000,
+                        note_class_concept_id: 1000000,
+                        note_text: "note_text",
+                        encoding_concept_id: 1000000,
+                        language_concept_id: 1000000,
+                    },
+                ],
             },
             visit_component_contexts: [
                 {
@@ -641,6 +652,17 @@ describe("Fhir2OmopClient", () => {
                     },
                 ],
                 observation: [{}],
+                note: [
+                    {
+                        note_id: 1000000,
+                        person_id: 1000000,
+                        note_type_concept_id: 1000000,
+                        note_class_concept_id: 1000000,
+                        note_text: "note_text",
+                        encoding_concept_id: 1000000,
+                        language_concept_id: 1000000,
+                    },
+                ],
             },
             visit_component_contexts: [
                 {
