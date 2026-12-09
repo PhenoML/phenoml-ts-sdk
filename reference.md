@@ -3027,6 +3027,8 @@ for the item (`CreateOmopResponse`). Its `vocab_version` is the release
 the mapping used, and is omitted when the item needed no vocabulary
 lookups, as in that endpoint's response.
 
+If the download is interrupted, retry this GET to retrieve the complete result.
+
 Only a succeeded item has a result: an item that has not succeeded
 (pending, processing, or failed) is a `409`, and a result that has
 expired is a `404`.
@@ -4931,6 +4933,8 @@ Streams one item's stored result bytes verbatim as `application/json`.
 The body is the response the item's synchronous multi endpoint would have
 returned — a `DocumentMultiResponse` for a document item or a
 `CreateMultiResponse` for a create item.
+
+If the download is interrupted, retry this GET to retrieve the complete result.
 
 Only a succeeded item has a result: an item that has not succeeded
 (pending, processing, or failed) is a `409`, and a result that has

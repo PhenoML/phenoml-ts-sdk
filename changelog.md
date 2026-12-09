@@ -1,3 +1,20 @@
+## 21.1.1 - 2026-12-09
+* chore: update JSDoc for batch error kinds and PHI redaction behavior
+* Refresh documentation comments across three areas of the SDK:
+* 1. `fhir2OmopBatch` and `lang2FhirBatch` `BatchError.kind` — clarify
+* that `result_too_large` is a legacy error code only returned for
+* older items; it is no longer an active failure mode for new jobs.
+* Also note that interrupted batch-item GET downloads can be retried.
+* 2. `lang2Fhir` redact endpoint — expand the description of what PHI is
+* covered and, importantly, what content is intentionally left readable
+* (clinical content, clinician/facility names, US states alone, years
+* that don't imply age > 89, relative dates, and ages under 90).
+* Key changes:
+* `fhir2OmopBatch.BatchError.kind` — `result_too_large` moved to legacy note; retry hint added to `getItemResult` JSDoc
+* `lang2FhirBatch.BatchError.kind` — same `result_too_large` legacy note; retry hint added to `getItemResult` JSDoc
+* `lang2Fhir` redact JSDoc — detailed breakdown of redacted vs. intentionally readable PHI categories
+* 🌿 Generated with Fern
+
 ## 21.1.0 - 2026-12-05
 ### Added
 * **`fhir2Omop.NoteRow`** — new type representing an OMOP NOTE row produced from a FHIR DocumentReference with readable inline text (text/plain, text/html, or application/xhtml+xml).
