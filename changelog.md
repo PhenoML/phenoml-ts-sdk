@@ -1,3 +1,11 @@
+## 21.1.1 - 2026-12-09
+
+### Changed
+* **`client.fhir2OmopBatch.uploadItem()`** — accepts a complete JSON request body of up to 64 MiB per item.
+* **`client.fhir2OmopBatch.getResult()` and `client.lang2FhirBatch.getResult()`** — retry the call to retrieve the complete result if the download is interrupted.
+* **`fhir2OmopBatch.BatchError.kind` and `lang2FhirBatch.BatchError.kind`** — `result_too_large` can still appear on older items.
+* **`client.lang2Fhir.deidentify()`** — the documentation clarifies what stays readable, including clinical content, clinician and facility names, relative dates, and ages under 90.
+
 ## 21.1.0 - 2026-12-05
 ### Added
 * **`fhir2Omop.NoteRow`** — new type representing an OMOP NOTE row produced from a FHIR DocumentReference with readable inline text (text/plain, text/html, or application/xhtml+xml).
