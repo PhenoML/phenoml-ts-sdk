@@ -1,3 +1,9 @@
+## 21.2.0 - 2026-12-10
+### Changed
+* **`client.lang2Fhir.createMulti()` and `client.lang2Fhir.createMultiDocument()`** — now support partial results: resources that cannot be built are omitted from `bundle` and `resources` while the rest are returned with `success: true`; `message` reports how many failed.
+* **`lang2Fhir.CreateMultiResponse`** — `success` now reflects whether at least one resource was extracted (not overall success); `bundle` is null and `resources` is empty when `success` is false.
+* **`client.lang2Fhir.createMulti()`** — no longer throws `UnprocessableEntityError` on a 422 response; extraction failures are now reported in the response body with `success: false` and a descriptive `message`.
+
 ## 21.1.1 - 2026-12-09
 
 ### Changed
