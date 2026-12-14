@@ -472,35 +472,6 @@ describe("Lang2FhirClient", () => {
             .post("/lang2fhir/create/multi")
             .jsonBody(rawRequestBody)
             .respondWith()
-            .statusCode(422)
-            .jsonBody(rawResponseBody)
-            .build();
-
-        await expect(async () => {
-            return await client.lang2Fhir.createMulti({
-                text: "text",
-            });
-        }).rejects.toThrow(phenoml.lang2Fhir.UnprocessableEntityError);
-    });
-
-    test("createMulti (6)", async () => {
-        const server = mockServerPool.createServer();
-        mockPhenoMloAuth(server);
-
-        const client = new phenomlClient({
-            maxRetries: 0,
-            clientId: "your_client_id",
-            clientSecret: "your_client_secret",
-            environment: server.baseUrl,
-        });
-        const rawRequestBody = { text: "text" };
-        const rawResponseBody = { key: "value" };
-
-        server
-            .mockEndpoint()
-            .post("/lang2fhir/create/multi")
-            .jsonBody(rawRequestBody)
-            .respondWith()
             .statusCode(500)
             .jsonBody(rawResponseBody)
             .build();
@@ -1374,6 +1345,240 @@ describe("Lang2FhirClient", () => {
             return await client.lang2Fhir.documentMulti({
                 version: "version",
                 content: "content",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.GatewayTimeoutError);
+    });
+
+    test("deidentifyText (1)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "Jane Doe (MRN 4417392) was seen on 03/04/2024 for type 2 diabetes." };
+        const rawResponseBody = {
+            redacted_text: "[NAME] (MRN [MRN]) was seen on [DATE]2024 for type 2 diabetes.",
+            entities: [{ start: 0, end: 8, category: "NAME" }],
+        };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.lang2Fhir.deidentifyText({
+            text: "Jane Doe (MRN 4417392) was seen on 03/04/2024 for type 2 diabetes.",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("deidentifyText (2)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.BadRequestError);
+    });
+
+    test("deidentifyText (3)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.UnauthorizedError);
+    });
+
+    test("deidentifyText (4)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.ForbiddenError);
+    });
+
+    test("deidentifyText (5)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(413)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.ContentTooLargeError);
+    });
+
+    test("deidentifyText (6)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(499)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.ClientClosedRequestError);
+    });
+
+    test("deidentifyText (7)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
+            });
+        }).rejects.toThrow(phenoml.lang2Fhir.InternalServerError);
+    });
+
+    test("deidentifyText (8)", async () => {
+        const server = mockServerPool.createServer();
+        mockPhenoMloAuth(server);
+
+        const client = new phenomlClient({
+            maxRetries: 0,
+            clientId: "your_client_id",
+            clientSecret: "your_client_secret",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { text: "text" };
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .post("/lang2fhir/deidentify/text")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(504)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.lang2Fhir.deidentifyText({
+                text: "text",
             });
         }).rejects.toThrow(phenoml.lang2Fhir.GatewayTimeoutError);
     });

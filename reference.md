@@ -4079,6 +4079,8 @@ The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The appl
 **Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the text names its patient, the Patient is built from the text. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the text is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier. When the text names its patient, the `primary_patient` identifier is added to that Patient unless its name, birth date, or gender contradicts the text's; the response `message` says whether it was added or did not match.
 
 **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the text is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
+
+**Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
 </dd>
 </dl>
 </dd>
@@ -4308,6 +4310,8 @@ The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The appl
 
 **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the document is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
 
+**Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
+
 **Page classification (optional).** By default, every page with extracted text is used for extraction, and the response omits `page_classifications`. To classify pages so they can be grouped or dropped before extraction, set `config.split_classifications`. An empty list is the same as omitting it.
 
 `split_classifications` is a list of up to 20 classifications that you define; there is no fixed taxonomy. Each classification has:
@@ -4368,6 +4372,99 @@ await client.lang2Fhir.documentMulti({
 <dd>
 
 **request:** `phenoml.lang2Fhir.DocumentMultiRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `Lang2FhirClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lang2Fhir.<a href="/src/api/resources/lang2Fhir/client/Client.ts">deidentifyText</a>({ ...params }) -> phenoml.DeidentifyTextResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**Alpha — under development, use at your own risk.** De-identification is
+under active development and has not been validated. Request parameters,
+response shape, and results may change between releases. Do not rely on it
+as your sole means of de-identification or for production workloads.
+
+Available on dedicated instances only.
+
+Redaction follows the HIPAA Privacy Rule's Safe Harbor method
+(45 CFR 164.514(b)(2)) and targets the identifiers it lists. The output is
+not certified as de-identified under HIPAA. Before treating text as
+de-identified, you remain responsible for reviewing it and for confirming
+that no remaining information could identify the individual.
+
+Finds protected health information (PHI) in plain text and returns the text
+with each identifier replaced by its category in brackets (for example,
+`[NAME]`), along with the location and category of every replaced range.
+Replaced identifiers include names, dates, addresses and other locations, ZIP
+codes, organizations, phone numbers, email addresses, URLs, IP addresses, Social
+Security numbers, medical record numbers, and other identifying numbers. Some
+content stays readable:
+- Clinical content, such as test names, results, diagnoses, and medications, is not intended to be redacted.
+- Names and addresses of clinicians and care facilities are not intended to be redacted.
+- The year of a date stays readable unless it could indicate an age over 89.
+- Ages under 90 stay readable.
+
+Detection favors catching every identifier over preserving surrounding content,
+so some non-identifying text may also be replaced.
+
+Text is limited to 100,000 characters (Unicode code points).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.lang2Fhir.deidentifyText({
+    text: "Jane Doe (MRN 4417392) was seen on 03/04/2024 for type 2 diabetes."
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `phenoml.lang2Fhir.DeidentifyTextRequest` 
     
 </dd>
 </dl>
