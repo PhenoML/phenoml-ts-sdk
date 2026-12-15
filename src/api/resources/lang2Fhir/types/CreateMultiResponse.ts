@@ -3,13 +3,13 @@
 import type * as phenoml from "../../../index.js";
 
 export interface CreateMultiResponse {
-    /** Whether extraction was successful */
+    /** Whether at least one resource was extracted. Resources that could not be built are left out, and `message` reports how many failed. */
     success?: boolean | undefined;
     /** Status message */
     message?: string | undefined;
-    /** FHIR transaction Bundle containing all extracted resources */
+    /** FHIR transaction Bundle containing the resources that were built. Null when `success` is false. */
     bundle?: CreateMultiResponse.Bundle | undefined;
-    /** Summary of extracted resources */
+    /** Summary of the resources in `bundle`; empty or null when `success` is false. */
     resources?: CreateMultiResponse.Resources.Item[] | undefined;
     /** FHIR validation results. Present when validation_method is 'check' or 'fix'. Contains results from each validation pass. For 'check', there is one pass. For 'fix', there may be up to 3 passes as the system attempts auto-correction. */
     validation?: CreateMultiResponse.Validation | undefined;
@@ -18,7 +18,7 @@ export interface CreateMultiResponse {
 
 export namespace CreateMultiResponse {
     /**
-     * FHIR transaction Bundle containing all extracted resources
+     * FHIR transaction Bundle containing the resources that were built. Null when `success` is false.
      */
     export interface Bundle {
         resourceType?: string | undefined;
