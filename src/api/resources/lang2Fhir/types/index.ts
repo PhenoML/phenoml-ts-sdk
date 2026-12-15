@@ -1,4 +1,6 @@
 export * from "./CreateMultiResponse.js";
+export * from "./DeidentifyTextEntity.js";
+export * from "./DeidentifyTextResponse.js";
 export * from "./DocumentConfig.js";
 export * from "./DocumentMultiResponse.js";
 export * from "./FhirResource.js";

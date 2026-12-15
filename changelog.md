@@ -1,3 +1,12 @@
+## 21.2.0 - 2026-12-15
+### Added
+* **`client.lang2Fhir.deidentifyText()`** — new alpha method that finds PHI in plain text and returns the redacted text with each identifier replaced by its category in brackets (e.g. `[NAME]`), along with the position and category of every replaced range; limited to 100,000 characters per call.
+* **`lang2Fhir.DeidentifyTextRequest`**, **`lang2Fhir.DeidentifyTextResponse`**, and **`lang2Fhir.DeidentifyTextEntity`** — new types supporting the text de-identification endpoint, including a `Category` enum covering names, dates, addresses, SSNs, MRNs, and more.
+### Changed
+* **`client.lang2Fhir.createMulti()` and `client.lang2Fhir.documentMulti()`** — document partial-result behavior: resources that cannot be built are omitted from `bundle` and `resources` while the rest are returned with `success: true`; when no resource can be built the response is `200` with `success: false`.
+* **`lang2Fhir.CreateMultiResponse`** — field documentation updated to reflect partial-success semantics (`bundle` is null and `resources` is empty when `success` is false).
+* **`client.lang2Fhir.createMulti()`** — no longer throws `UnprocessableEntityError` (HTTP 422); that status code is no longer part of the method's error contract.
+
 ## 21.1.1 - 2026-12-09
 
 ### Changed
