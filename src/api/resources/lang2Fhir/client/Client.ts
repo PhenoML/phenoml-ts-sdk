@@ -139,13 +139,14 @@ export class Lang2FhirClient {
      *
      * **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the text is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
      *
+     * **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
+     *
      * @param {phenoml.lang2Fhir.CreateMultiRequest} request
      * @param {Lang2FhirClient.RequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link phenoml.lang2Fhir.BadRequestError}
      * @throws {@link phenoml.lang2Fhir.UnauthorizedError}
      * @throws {@link phenoml.lang2Fhir.NotFoundError}
-     * @throws {@link phenoml.lang2Fhir.UnprocessableEntityError}
      * @throws {@link phenoml.lang2Fhir.InternalServerError}
      * @throws {@link errors.phenomlError}
      * @throws {@link errors.phenomlTimeoutError}
@@ -210,11 +211,6 @@ export class Lang2FhirClient {
                     );
                 case 404:
                     throw new phenoml.lang2Fhir.NotFoundError(_response.error.body as unknown, _response.rawResponse);
-                case 422:
-                    throw new phenoml.lang2Fhir.UnprocessableEntityError(
-                        _response.error.body as unknown,
-                        _response.rawResponse,
-                    );
                 case 500:
                     throw new phenoml.lang2Fhir.InternalServerError(
                         _response.error.body as unknown,
@@ -461,9 +457,13 @@ export class Lang2FhirClient {
      *
      * The complete JSON request body is limited to 32 MiB (33,554,432 bytes). The application enforces this whole-envelope limit, including base64-encoded document `content`.
      *
+     * On shared instances, each PDF can contain up to 10 pages. Every page in the uploaded PDF counts, including blank pages and pages that would be dropped by classification. PDFs above the limit receive `400`. PDFs whose pages cannot be read receive `422`. Neither rejection consumes credits.
+     *
      * **Patient handling.** Every bundle contains exactly one Patient, and every clinical resource references it. When the document names its patient, the Patient is built from the document. When it names several patients, the Patient is the one `primary_patient` names, otherwise the one most of the document is about; the others are not represented as Patients. Otherwise it is built from `primary_patient` when supplied, or is an unidentified Patient carrying only a synthetic identifier. When the document names its patient, the `primary_patient` identifier is added to that Patient unless its name, birth date, or gender contradicts the document's; the response `message` says whether it was added or did not match.
      *
      * **Patient identifier handling.** US Core requires `Patient.identifier` (a business identifier such as an MRN). Every Patient carries a synthetic identifier with `system: "urn:phenoml:lang2fhir-generated-id"` and a UUID `value`, so the bundle remains FHIR-valid and US Core conformant. A medical record number stated in the document is added with `system: "urn:phenoml:lang2fhir-document-mrn"`, and the `primary_patient` identifier is added as described above. Callers who need a tenant-specific namespace should rewrite these systems after extraction.
+     *
+     * **Partial results.** Each resource is built on its own. A resource that can't be built, for example because the text doesn't give a field its profile requires, is left out of `bundle` and `resources`, and the others are returned with `success: true`; `message` reports how many failed, as in `Successfully extracted 5 resources (2 failed)`. When no resource can be built, the response is still `200`, with `success: false`, `bundle` set to null, an empty `resources` list, and a `message` giving how many failed, by kind, as in `Failed to create any resources: 2 failed (1 code_constraint_failed, 1 validation_failed)`.
      *
      * **Page classification (optional).** By default, every page with extracted text is used for extraction, and the response omits `page_classifications`. To classify pages so they can be grouped or dropped before extraction, set `config.split_classifications`. An empty list is the same as omitting it.
      *
@@ -636,8 +636,7 @@ export class Lang2FhirClient {
      *
      * Upload the document as the `file` part of a `multipart/form-data` request. The
      * response body is the redacted document as an image-only PDF (`application/pdf`)
-     * with one page per input page and no text layer. The submitted document and the
-     * redacted output are not stored.
+     * with one page per input page and no text layer.
      *
      * The complete request body is limited to 32 MiB (33,554,432 bytes).
      *
@@ -737,5 +736,140 @@ export class Lang2FhirClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/lang2fhir/deidentify");
+    }
+
+    /**
+     * **Alpha — under development, use at your own risk.** De-identification is
+     * under active development and has not been validated. Request parameters,
+     * response shape, and results may change between releases. Do not rely on it
+     * as your sole means of de-identification or for production workloads.
+     *
+     * Available on dedicated instances only.
+     *
+     * Redaction follows the HIPAA Privacy Rule's Safe Harbor method
+     * (45 CFR 164.514(b)(2)) and targets the identifiers it lists. The output is
+     * not certified as de-identified under HIPAA. Before treating text as
+     * de-identified, you remain responsible for reviewing it and for confirming
+     * that no remaining information could identify the individual.
+     *
+     * Finds protected health information (PHI) in plain text and returns the text
+     * with each identifier replaced by its category in brackets (for example,
+     * `[NAME]`), along with the location and category of every replaced range.
+     * Replaced identifiers include names, dates, addresses and other locations, ZIP
+     * codes, organizations, phone numbers, email addresses, URLs, IP addresses, Social
+     * Security numbers, medical record numbers, and other identifying numbers. Some
+     * content stays readable:
+     * - Clinical content, such as test names, results, diagnoses, and medications, is not intended to be redacted.
+     * - Names and addresses of clinicians and care facilities are not intended to be redacted.
+     * - The year of a date stays readable unless it could indicate an age over 89.
+     * - Ages under 90 stay readable.
+     *
+     * Detection favors catching every identifier over preserving surrounding content,
+     * so some non-identifying text may also be replaced.
+     *
+     * Text is limited to 100,000 characters (Unicode code points).
+     *
+     * @param {phenoml.lang2Fhir.DeidentifyTextRequest} request
+     * @param {Lang2FhirClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link phenoml.lang2Fhir.BadRequestError}
+     * @throws {@link phenoml.lang2Fhir.UnauthorizedError}
+     * @throws {@link phenoml.lang2Fhir.ForbiddenError}
+     * @throws {@link phenoml.lang2Fhir.ContentTooLargeError}
+     * @throws {@link phenoml.lang2Fhir.ClientClosedRequestError}
+     * @throws {@link phenoml.lang2Fhir.InternalServerError}
+     * @throws {@link phenoml.lang2Fhir.GatewayTimeoutError}
+     * @throws {@link errors.phenomlError}
+     * @throws {@link errors.phenomlTimeoutError}
+     *
+     * @example
+     *     await client.lang2Fhir.deidentifyText({
+     *         text: "Jane Doe (MRN 4417392) was seen on 03/04/2024 for type 2 diabetes."
+     *     })
+     */
+    public deidentifyText(
+        request: phenoml.lang2Fhir.DeidentifyTextRequest,
+        requestOptions?: Lang2FhirClient.RequestOptions,
+    ): core.HttpResponsePromise<phenoml.lang2Fhir.DeidentifyTextResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__deidentifyText(request, requestOptions));
+    }
+
+    private async __deidentifyText(
+        request: phenoml.lang2Fhir.DeidentifyTextRequest,
+        requestOptions?: Lang2FhirClient.RequestOptions,
+    ): Promise<core.WithRawResponse<phenoml.lang2Fhir.DeidentifyTextResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await (this._options.fetcher ?? core.fetcher)({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.phenomlEnvironment.Default,
+                "lang2fhir/deidentify/text",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as phenoml.lang2Fhir.DeidentifyTextResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new phenoml.lang2Fhir.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                case 401:
+                    throw new phenoml.lang2Fhir.UnauthorizedError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new phenoml.lang2Fhir.ForbiddenError(_response.error.body as unknown, _response.rawResponse);
+                case 413:
+                    throw new phenoml.lang2Fhir.ContentTooLargeError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                case 499:
+                    throw new phenoml.lang2Fhir.ClientClosedRequestError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new phenoml.lang2Fhir.InternalServerError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                case 504:
+                    throw new phenoml.lang2Fhir.GatewayTimeoutError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.phenomlError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/lang2fhir/deidentify/text");
     }
 }
