@@ -1,3 +1,11 @@
+## 21.3.0 - 2026-12-16
+### Added
+* **`fhir2Omop.InferredSourceSystem`** — new type that reports the FHIR code system URI inferred for a submitted coding with no explicit system, along with the evidence that confirmed it (`CONCEPT_NAME` or `CONCEPT_SYNONYM`).
+* **`fhir2Omop.MappingResolution.inferred_source_system`** — new optional field that surfaces the inferred source system when the SDK resolves a system-less coding through display matching.
+### Changed
+* **`fhir2Omop.ReferenceDiagnostic.reason`** — documents two new diagnostic reason codes: `observation_quantity_string_parsed` (magnitude recovered from a string `valueQuantity.value`) and `observation_quantity_string_unparseable` (magnitude omitted because the string could not be parsed).
+* **`client.fhir2Omop.create()`** — clarifies that `valueQuantity.value` may be sent as a string containing a single finite JSON number; the magnitude populates `value_as_number` and a `DERIVED` diagnostic is linked. An unparseable string magnitude yields an `UNSUPPORTED` diagnostic and omits `value_as_number`.
+
 ## 21.2.0 - 2026-12-15
 ### Added
 * **`client.lang2Fhir.deidentifyText()`** — new alpha method that finds PHI in plain text and returns the redacted text with each identifier replaced by its category in brackets (e.g. `[NAME]`), along with the position and category of every replaced range; limited to 100,000 characters per call.
