@@ -11,6 +11,7 @@ export * from "./DeviceExposureLink.js";
 export * from "./DeviceExposureRow.js";
 export * from "./DroppedResource.js";
 export * from "./DrugExposureRow.js";
+export * from "./InferredSourceSystem.js";
 export * from "./LocationRow.js";
 export * from "./MappingEntry.js";
 export * from "./MappingPath.js";

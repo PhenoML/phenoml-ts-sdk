@@ -13,6 +13,7 @@ import type * as phenoml from "../../../index.js";
  */
 export interface MappingResolution {
     semantic_mapping?: phenoml.fhir2Omop.SemanticMappingResult | undefined;
+    inferred_source_system?: phenoml.fhir2Omop.InferredSourceSystem | undefined;
     specialty_resolution?: phenoml.fhir2Omop.SpecialtyResolution | undefined;
     /** Explicit source text used to select a specialty concept. Its vocabulary spelling or full preferred term is retained separately in paths[].matched_text. */
     source_text?: string | undefined;
