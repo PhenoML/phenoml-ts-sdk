@@ -1,3 +1,20 @@
+## 21.2.1 - 2026-12-16
+* chore: update Observation Quantity value mapping documentation
+* Clarify how valueQuantity.value string magnitudes are parsed and
+* reported in OMOP output, and expand ReferenceDiagnostic reason codes
+* to cover new Observation Quantity diagnostic codes.
+* Key changes:
+* Expand `client.fhir2Omop.create()` JSDoc to describe string-valued
+* `valueQuantity.value` parsing: magnitude recovery, whitespace handling,
+* DERIVED/UNSUPPORTED diagnostics, and omission of value_as_number /
+* value_as_string on unparseable strings
+* Update `ReferenceDiagnostic` class-level doc to generalize scope from
+* "Encounter-derived NOTE dates" to "values derived from supplied data"
+* Add `observation_quantity_string_parsed` and
+* `observation_quantity_string_unparseable` reason codes to
+* `ReferenceDiagnostic.reason` documentation
+* 🌿 Generated with Fern
+
 ## 21.2.0 - 2026-12-15
 ### Added
 * **`client.lang2Fhir.deidentifyText()`** — new alpha method that finds PHI in plain text and returns the redacted text with each identifier replaced by its category in brackets (e.g. `[NAME]`), along with the position and category of every replaced range; limited to 100,000 characters per call.

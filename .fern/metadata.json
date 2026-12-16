@@ -1,5 +1,5 @@
 {
-    "cliVersion": "5.250.0",
+    "cliVersion": "5.252.0",
     "generatorName": "fernapi/fern-typescript-sdk",
     "generatorVersion": "3.107.3",
     "generatorConfig": {
@@ -14,10 +14,10 @@
             "files": ["openapi"]
         }
     },
-    "originGitCommit": "a916d9184d213785eed95bf627aab2b332a5d8aa",
+    "originGitCommit": "0f7e3a4fd23fd673c5e8504814fdb9fa2fd2ee5c",
     "originGitCommitIsDirty": true,
     "invokedBy": "ci",
     "requestedVersion": "AUTO",
     "ciProvider": "unknown",
-    "sdkVersion": "21.2.0"
+    "sdkVersion": "21.2.1"
 }
