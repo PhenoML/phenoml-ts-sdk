@@ -1,3 +1,12 @@
+## 21.3.1 - 2026-12-17
+* chore: update ResourceReview doc to replace "LLM" with "model"
+* Refine the JSDoc comment on `ResourceReview` to use the more generic
+* term "model" instead of "LLM" when describing the faithfulness audit
+* mechanism. No public API surface, types, or behavior are changed.
+* Key changes:
+* Updated `ResourceReview` type comment: "an LLM checks" → "a model checks"
+* 🌿 Generated with Fern
+
 ## 21.3.0 - 2026-12-16
 ### Added
 * **`fhir2Omop.InferredSourceSystem`** — new type that reports the FHIR code system URI inferred for a submitted coding with no explicit system, along with the evidence that confirmed it (`CONCEPT_NAME` or `CONCEPT_SYNONYM`).
