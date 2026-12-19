@@ -5,6 +5,7 @@ LICENSE.md
 
 # CI workflow with OIDC fixes (until generator is updated)
 .github/workflows/ci.yml
+.github/dependabot.yml
 changelog.md
 
 # OpenAPI spec + code examples synced via PhenoML/sdk-shared-actions
