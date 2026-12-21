@@ -1,3 +1,18 @@
+## 21.3.1 - 2026-12-21
+* chore: update patient handling and identifier docs for lang2Fhir
+* Revise JSDoc comments and inline documentation across the lang2Fhir
+* client and types to clarify how `primary_patient` identifiers are
+* attached to extracted Patients. The updated wording removes the
+* conditional "added unless contradicts" phrasing in favour of a clearer
+* description of when identifiers are attached or conflicts are reported.
+* Also replaces "LLM" with "model" in the ResourceReview doc comment.
+* Key changes:
+* `CreateMultiRequest.primary_patient` and `DocumentMultiRequest.primary_patient` — remove outdated inline JSDoc comment (field itself is unchanged)
+* `PrimaryPatient` type — rewrite class-level doc to clarify identifier-attachment and conflict-reporting behaviour
+* `Lang2FhirClient.createMulti()` and `documentMulti()` — update Patient handling and Patient identifier handling sections to reflect that the synthetic identifier is emitted alongside any caller-supplied or extracted MRN
+* `ResourceReview` — replace "LLM" with "model" in the audit description
+* 🌿 Generated with Fern
+
 ## 21.3.0 - 2026-12-16
 ### Added
 * **`fhir2Omop.InferredSourceSystem`** — new type that reports the FHIR code system URI inferred for a submitted coding with no explicit system, along with the evidence that confirmed it (`CONCEPT_NAME` or `CONCEPT_SYNONYM`).
