@@ -16,7 +16,6 @@ export interface CreateMultiRequest {
     version?: string;
     /** Optional FHIR provider name for provider-specific profiles */
     provider?: string;
-    /** Context for the patient the text is primarily about. When the text does not name its patient, the bundle's Patient is built from these fields. When it does, the identifier is added to that Patient unless its name, birth date, or gender contradicts these fields. */
     primary_patient?: phenoml.lang2Fhir.PrimaryPatient;
     /** Deprecated compatibility alias for primary_patient.identifier. Cannot be combined with primary_patient. */
     patient_reference?: phenoml.lang2Fhir.PatientReference;
